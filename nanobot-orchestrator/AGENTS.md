@@ -29,6 +29,30 @@ This is an automated GitHub issue resolution platform:
 - Primary: **Moonshot AI** (kimi-k2.6)
 - Fallbacks: openrouter, openai, anthropic, deepseek, google, mistral
 
+### Usar Membresía Allegretto de Kimi
+Si tienes una membresía **Allegretto** ($39/mes) de Kimi (Moonshot AI):
+
+1. **Obtén tu API Key** en https://platform.moonshot.cn
+2. **Configura** `MOONSHOT_API_KEY` en tu archivo `.env`
+3. **Usa** `moonshot` como proveedor (ya viene configurado por defecto)
+
+Ventajas de Allegretto:
+- 20x cuota de Kimi Code
+- Acceso a Agent Swarm
+- API incluida (usa la misma API key)
+- Modelo kimi-k2.6 disponible
+
+Configuración en `.env`:
+```bash
+NANOBOT_LLM_PROVIDER=moonshot
+NANOBOT_LLM_MODEL=kimi-k2.6
+MOONSHOT_API_KEY=sk-tu_api_key_aqui
+
+OPENCODE_LLM_PROVIDER=moonshot
+OPENCODE_LLM_API_KEY=sk-tu_api_key_aqui
+OPENCODE_LLM_MODEL=moonshotai/kimi-k2.6
+```
+
 ## Security
 - Webhook HMAC-SHA256 validation (mandatory)
 - Internal service auth via `X-Internal-API-Key`

@@ -1,172 +1,107 @@
 #!/bin/bash
 # ============================================
-# SECURE SETUP SCRIPT for GitHub AI Agent (Dokploy)
-# DEFAULT LLM: Moonshot AI
+# Script de configuración segura para Codebot
 # ============================================
 
-set -euo pipefail
+set -e
 
-echo "============================================"
-echo "GitHub AI Agent - SECURE Setup (Dokploy)"
-echo "Default LLM: Moonshot AI"
-echo "============================================"
+echo "🔧 Configurando Codebot..."
 
-# Check dependencies
-echo ""
-echo "[1/6] Checking dependencies..."
-
+# Verificar si openssl está disponible
 if ! command -v openssl &> /dev/null; then
-    echo "ERROR: openssl is required for secret generation."
+    echo "❌ Error: openssl no está instalado"
     exit 1
 fi
 
-echo "  OpenSSL: OK"
-
-# Generate secrets
-echo ""
-echo "[2/6] Generating cryptographically secure secrets..."
+# Generar secretos seguros
+echo "🔐 Generando secretos seguros..."
 
 INTERNAL_API_KEY=$(openssl rand -hex 32)
 REDIS_PASSWORD=$(openssl rand -hex 24)
 GITHUB_WEBHOOK_SECRET=$(openssl rand -hex 32)
 OPENCODE_SERVER_PASSWORD=$(openssl rand -hex 24)
+DASHBOARD_PASSWORD=$(openssl rand -hex 16)
 
-echo "  INTERNAL_API_KEY: generated (64 hex chars)"
-echo "  REDIS_PASSWORD: generated (48 hex chars)"
-echo "  GITHUB_WEBHOOK_SECRET: generated (64 hex chars)"
-echo "  OPENCODE_SERVER_PASSWORD: generated (48 hex chars)"
+# Crear archivo .env si no existe
+ENV_FILE=".env"
 
-# Create .env file
-echo ""
-echo "[3/6] Creating environment configuration..."
-
-if [ -f .env ]; then
-    echo "  WARNING: .env already exists. Creating backup: .env.backup.$(date +%s)"
-    cp .env ".env.backup.$(date +%s)"
+if [ -f "$ENV_FILE" ]; then
+    echo "⚠️  El archivo .env ya existe. ¿Quieres sobrescribirlo? (s/N)"
+    read -r response
+    if [[ ! "$response" =~ ^[Ss]$ ]]; then
+        echo "✅ Manteniendo archivo .env existente"
+        exit 0
+    fi
 fi
 
-cat > .env <<EOF
+cat > "$ENV_FILE" << EOF
 # ============================================
-# SECURITY SECRETS (Auto-generated)
+# Configuración para Nanobot + Moonshot AI
+# Generado automáticamente el $(date)
 # ============================================
-INTERNAL_API_KEY=${INTERNAL_API_KEY}
-REDIS_PASSWORD=${REDIS_PASSWORD}
-GITHUB_WEBHOOK_SECRET=${GITHUB_WEBHOOK_SECRET}
 
-# ============================================
-# GITHUB
-# ============================================
-GITHUB_TOKEN=ghp_REPLACE_ME
-GITHUB_REPO=owner/repository
-GITHUB_APP_ID=
-GITHUB_PRIVATE_KEY=
+# --- SEGURIDAD ---
+INTERNAL_API_KEY=$INTERNAL_API_KEY
+REDIS_PASSWORD=$REDIS_PASSWORD
+GITHUB_WEBHOOK_SECRET=$GITHUB_WEBHOOK_SECRET
+OPENCODE_SERVER_PASSWORD=$OPENCODE_SERVER_PASSWORD
 
-# ============================================
-# NANOBOT ORCHESTRATOR LLM (Default: Moonshot)
-# ============================================
+# --- GITHUB ---
+# Reemplaza con tu GitHub Personal Access Token
+# Scopes necesarios: repo, write:discussion, read:org
+GITHUB_TOKEN=ghp_tu_token_de_github_aqui
+
+# Repositorio a monitorear (formato: owner/repo)
+GITHUB_REPO=tu_usuario/tu_repositorio
+
+# --- NANOBOT ORCHESTRATOR LLM ---
+# Usar Moonshot AI (incluido con tu membresía Allegretto)
 NANOBOT_LLM_PROVIDER=moonshot
 NANOBOT_LLM_MODEL=kimi-k2.6
 
-# Provider API Keys
-MOONSHOT_API_KEY=sk-REPLACE_ME
-OPENROUTER_API_KEY=
-OPENAI_API_KEY=
-ANTHROPIC_API_KEY=
-DEEPSEEK_API_KEY=
-GOOGLE_API_KEY=
-MISTRAL_API_KEY=
+# API Key de Moonshot (obténla en https://platform.moonshot.cn)
+MOONSHOT_API_KEY=sk-tu_api_key_de_moonshot_aqui
 
-# ============================================
-# OPENCODE EXECUTOR LLM (Default: Moonshot)
-# ============================================
-# The native opencode-ai CLI is used as the executor.
+# --- OPENCODE EXECUTOR LLM ---
+# También usa Moonshot para el executor
 OPENCODE_LLM_PROVIDER=moonshot
-OPENCODE_LLM_API_KEY=sk-REPLACE_ME
+OPENCODE_LLM_API_KEY=sk-tu_api_key_de_moonshot_aqui
 OPENCODE_LLM_MODEL=moonshotai/kimi-k2.6
 
-# ============================================
-# OPENCODE SERVER AUTH (Basic Auth)
-# ============================================
-# The native opencode serve uses HTTP Basic Auth.
+# --- OPENCODE SERVER AUTH ---
 OPENCODE_SERVER_USERNAME=opencode
-OPENCODE_SERVER_PASSWORD=${OPENCODE_SERVER_PASSWORD}
+OPENCODE_SERVER_PASSWORD=$OPENCODE_SERVER_PASSWORD
 
-# ============================================
-# TELEGRAM INTEGRATION
-# ============================================
+# --- TELEGRAM (Opcional) ---
 TELEGRAM_BOT_TOKEN=
-# Comma-separated Telegram user IDs allowed to interact with the bot.
-# Use "*" (or leave empty) to allow everyone.
 TELEGRAM_ALLOWED_USER_IDS=*
 
-# ============================================
-# OPTIONAL: DISCORD / SLACK
-# ============================================
-DISCORD_BOT_TOKEN=
-DISCORD_GUILD_ID=
-SLACK_BOT_TOKEN=
-SLACK_CHANNEL=
-
-# ============================================
-# SERVICE CONFIG
-# ============================================
+# --- SERVICIO ---
 WEBHOOK_PORT=8080
 WEBHOOK_HOST=0.0.0.0
 WORKSPACE_DIR=/workspace
-ALLOWED_ACTIONS=opened,reopened,edited
-SKIP_LABEL=agent-skip
 LOG_LEVEL=INFO
-NANOBOT_CONFIG_PATH=/home/appuser/.nanobot/config.json
+
+# --- DASHBOARD ---
+DASHBOARD_CORS_ORIGINS=http://localhost:3000
+DASHBOARD_PASSWORD=$DASHBOARD_PASSWORD
 EOF
 
-# Set restrictive permissions on .env
-echo ""
-echo "[4/6] Setting secure file permissions..."
-chmod 600 .env
-echo "  .env permissions set to 600 (owner read/write only)"
+# Establecer permisos seguros
+chmod 600 "$ENV_FILE"
 
-# Create workspace directory
+echo "✅ Archivo .env creado con permisos seguros (chmod 600)"
 echo ""
-echo "[5/6] Creating workspace directory..."
-mkdir -p workspace
-echo "  workspace/ created"
-
+echo "📝 PASOS SIGUIENTES:"
+echo "1. Edita el archivo .env y reemplaza:"
+echo "   - GITHUB_TOKEN: Tu token de GitHub"
+echo "   - GITHUB_REPO: Tu repositorio (formato: owner/repo)"
+echo "   - MOONSHOT_API_KEY: Tu API key de Moonshot (https://platform.moonshot.cn)"
 echo ""
-echo "============================================"
-echo "SETUP COMPLETE"
-echo "============================================"
+echo "2. Inicia los servicios con: ./start.sh"
 echo ""
-echo "NEXT STEPS:"
+echo "🔑 Contraseñas generadas:"
+echo "   - Dashboard: $DASHBOARD_PASSWORD"
+echo "   - OpenCode Server: $OPENCODE_SERVER_PASSWORD"
 echo ""
-echo "1. Get a Moonshot API key:"
-echo "   https://platform.kimi.ai"
-echo ""
-echo "2. Edit .env and set:"
-echo "   - MOONSHOT_API_KEY (for Nanobot + OpenCode)"
-echo "   - GITHUB_TOKEN"
-echo "   - GITHUB_REPO"
-echo ""
-echo "3. (Optional) Set TELEGRAM_BOT_TOKEN for notifications"
-echo ""
-echo "4. Deploy to Dokploy:"
-echo "   - Upload code to Git repository"
-echo "   - In Dokploy: Create Service -> Compose -> Select repo"
-echo "   - Add environment variables from .env"
-echo "   - Set domain for nanobot-orchestrator service (webhooks)"
-echo "   - (Optional) Set domain for opencode-executor service (web UI)"
-echo "   - Deploy"
-echo ""
-echo "5. Configure GitHub webhook:"
-echo "   https://YOUR_DOMAIN/webhook/github"
-echo ""
-echo "6. Access OpenCode Web UI (optional):"
-echo "   https://YOUR_OPCODE_DOMAIN"
-echo "   User: opencode"
-echo "   Password: (see OPENCODE_SERVER_PASSWORD in .env)"
-echo ""
-echo "IMPORTANT:"
-echo "  - Keep .env file secure (chmod 600)"
-echo "  - Never commit .env to git"
-echo "  - The webhook secret in GitHub MUST match GITHUB_WEBHOOK_SECRET"
-echo "  - OpenCode uses native HTTP Basic Auth for security"
-echo ""
+echo "⚠️  GUARDA ESTAS CONTRASEÑAS EN UN LUGAR SEGURO"
