@@ -57,6 +57,19 @@ fi
 
 echo "[entrypoint] Config generated successfully."
 
+# Start Kimi proxy if using kimi.com/coding API
+if echo "${NANOBOT_LLM_BASE_URL}" | grep -q "kimi.com/coding"; then
+    echo "[entrypoint] Starting Kimi API proxy on port 8002..."
+    python3 /app/kimi_proxy.py &
+    KIMI_PROXY_PID=$!
+    sleep 2
+    if ! kill -0 "${KIMI_PROXY_PID}" 2>/dev/null; then
+        echo "[entrypoint] WARNING: Kimi proxy failed to start"
+    else
+        echo "[entrypoint] Kimi proxy started with PID ${KIMI_PROXY_PID}"
+    fi
+fi
+
 # Start nanobot gateway in background
 echo "[entrypoint] Starting nanobot gateway..."
 if [ -n "${NANOBOT_GATEWAY_PORT}" ]; then

@@ -23,10 +23,18 @@ def main():
     
     moonshot_key = get_env("MOONSHOT_API_KEY")
     if moonshot_key:
-        providers["moonshot"] = {
-            "apiKey": moonshot_key,
-            "baseUrl": get_env("NANOBOT_LLM_BASE_URL", "https://api.moonshot.ai/v1")
-        }
+        # Use local proxy for kimi.com/coding API to add Kilo-Code User-Agent
+        kimi_base_url = get_env("NANOBOT_LLM_BASE_URL", "")
+        if "kimi.com/coding" in kimi_base_url:
+            providers["moonshot"] = {
+                "apiKey": moonshot_key,
+                "baseUrl": "http://localhost:8002"
+            }
+        else:
+            providers["moonshot"] = {
+                "apiKey": moonshot_key,
+                "baseUrl": kimi_base_url or "https://api.moonshot.ai/v1"
+            }
     
     openrouter_key = get_env("OPENROUTER_API_KEY")
     if openrouter_key:
