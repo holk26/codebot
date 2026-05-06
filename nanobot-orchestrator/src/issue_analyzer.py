@@ -127,6 +127,9 @@ Author: {issue.get('user', 'Unknown')}
             if self.provider == "openrouter":
                 headers["HTTP-Referer"] = "https://github.com/nanobot-orchestrator"
                 headers["X-Title"] = "Nanobot Orchestrator"
+            # Add Kimi Coding API specific headers
+            elif "kimi.com/coding" in base_url:
+                headers["User-Agent"] = "Kilo-Code/1.0"
             
             response = await client.post(
                 f"{base_url}/chat/completions",
