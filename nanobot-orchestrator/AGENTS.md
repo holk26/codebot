@@ -48,14 +48,14 @@ Ventajas de Allegretto:
 Configuración en `.env`:
 ```bash
 NANOBOT_LLM_PROVIDER=moonshot
-NANOBOT_LLM_MODEL=kimi-k2.6
+NANOBOT_LLM_MODEL=kimi-for-coding
 NANOBOT_LLM_BASE_URL=https://api.kimi.com/coding/v1
 MOONSHOT_API_KEY=sk-tu_api_key_aqui
 
 OPENCODE_LLM_PROVIDER=moonshot
 OPENCODE_LLM_API_KEY=sk-tu_api_key_aqui
 OPENCODE_LLM_BASE_URL=https://api.kimi.com/coding/v1
-OPENCODE_LLM_MODEL=moonshotai/kimi-k2.6
+OPENCODE_LLM_MODEL=kimi-for-coding
 ```
 
 ## Security

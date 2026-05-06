@@ -28,7 +28,7 @@
   "agents": {
     "defaults": {
       "provider": "${NANOBOT_LLM_PROVIDER:-moonshot}",
-      "model": "${NANOBOT_LLM_MODEL:-kimi-k2.6}",
+      "model": "${NANOBOT_LLM_MODEL:-kimi-for-coding}",
       "temperature": 0.3,
       "max_tokens": 4096
     },

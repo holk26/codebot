@@ -22,20 +22,20 @@ class Settings:
     
     # Nanobot LLM (primary orchestrator) - Default: Moonshot
     NANOBOT_LLM_PROVIDER: str = os.getenv("NANOBOT_LLM_PROVIDER", "moonshot")
-    NANOBOT_LLM_MODEL: str = os.getenv("NANOBOT_LLM_MODEL", "kimi-k2.6")
+    NANOBOT_LLM_MODEL: str = os.getenv("NANOBOT_LLM_MODEL", "kimi-for-coding")
     NANOBOT_LLM_BASE_URL: str = os.getenv("NANOBOT_LLM_BASE_URL", "https://api.moonshot.ai/v1")
     
     # OpenCode Executor LLM - Default: Moonshot
     LLM_PROVIDER: str = os.getenv("OPENCODE_LLM_PROVIDER", "moonshot")
     LLM_API_KEY: str = os.getenv("OPENCODE_LLM_API_KEY", "")
-    LLM_MODEL: str = os.getenv("OPENCODE_LLM_MODEL", "kimi")
+    LLM_MODEL: str = os.getenv("OPENCODE_LLM_MODEL", "kimi-for-coding")
     LLM_BASE_URL: str = os.getenv("OPENCODE_LLM_BASE_URL", "https://api.moonshot.ai/v1")
     
     # OpenCode Executor (native opencode serve)
     OPCODE_API_URL: str = os.getenv("OPCODE_API_URL", "http://opencode-executor:8001")
     OPENCODE_SERVER_USERNAME: str = os.getenv("OPENCODE_SERVER_USERNAME", "opencode")
     OPENCODE_SERVER_PASSWORD: str = os.getenv("OPENCODE_SERVER_PASSWORD", "")
-    OPENCODE_LLM_MODEL: str = os.getenv("OPENCODE_LLM_MODEL", "moonshotai/kimi-k2.6")
+    OPENCODE_LLM_MODEL: str = os.getenv("OPENCODE_LLM_MODEL", "kimi-for-coding")
     
     # Internal Service Auth
     INTERNAL_API_KEY: str = os.getenv("INTERNAL_API_KEY", "")
