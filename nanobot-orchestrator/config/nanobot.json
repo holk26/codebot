@@ -2,7 +2,7 @@
   "providers": {
     "moonshot": {
       "apiKey": "${MOONSHOT_API_KEY}",
-      "baseUrl": "https://api.moonshot.ai/v1"
+      "baseUrl": "${NANOBOT_LLM_BASE_URL:-https://api.moonshot.ai/v1}"
     },
     "openrouter": {
       "apiKey": "${OPENROUTER_API_KEY}",

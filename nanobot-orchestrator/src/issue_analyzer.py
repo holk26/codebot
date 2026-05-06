@@ -23,6 +23,7 @@ class IssueAnalyzer:
         self.api_key = self._get_api_key_for_provider(settings.NANOBOT_LLM_PROVIDER)
         self.provider = settings.NANOBOT_LLM_PROVIDER
         self.model = settings.NANOBOT_LLM_MODEL
+        self.base_url = settings.NANOBOT_LLM_BASE_URL
     
     def _get_api_key_for_provider(self, provider: str) -> str:
         """Get the API key for the configured provider."""
@@ -106,7 +107,7 @@ Author: {issue.get('user', 'Unknown')}
         if self.provider == "anthropic":
             return await self._call_anthropic(system_prompt, user_prompt)
         elif self.provider == "moonshot":
-            return await self._call_openai_compatible(system_prompt, user_prompt, "https://api.moonshot.ai/v1")
+            return await self._call_openai_compatible(system_prompt, user_prompt, self.base_url)
         elif self.provider == "deepseek":
             return await self._call_openai_compatible(system_prompt, user_prompt, "https://api.deepseek.com/v1")
         else:

@@ -32,9 +32,12 @@ This is an automated GitHub issue resolution platform:
 ### Usar Membresía Allegretto de Kimi
 Si tienes una membresía **Allegretto** ($39/mes) de Kimi (Moonshot AI):
 
-1. **Obtén tu API Key** en https://platform.moonshot.cn
+1. **Obtén tu API Key** en https://kimi.com/code o https://platform.moonshot.cn
 2. **Configura** `MOONSHOT_API_KEY` en tu archivo `.env`
-3. **Usa** `moonshot` como proveedor (ya viene configurado por defecto)
+3. **Configura** la URL base correcta según tu portal:
+   - **kimi.com/code**: `NANOBOT_LLM_BASE_URL=https://api.kimi.com/v1`
+   - **platform.moonshot.cn**: `NANOBOT_LLM_BASE_URL=https://api.moonshot.ai/v1`
+4. **Usa** `moonshot` como proveedor (ya viene configurado por defecto)
 
 Ventajas de Allegretto:
 - 20x cuota de Kimi Code
@@ -46,10 +49,12 @@ Configuración en `.env`:
 ```bash
 NANOBOT_LLM_PROVIDER=moonshot
 NANOBOT_LLM_MODEL=kimi-k2.6
+NANOBOT_LLM_BASE_URL=https://api.kimi.com/v1
 MOONSHOT_API_KEY=sk-tu_api_key_aqui
 
 OPENCODE_LLM_PROVIDER=moonshot
 OPENCODE_LLM_API_KEY=sk-tu_api_key_aqui
+OPENCODE_LLM_BASE_URL=https://api.kimi.com/v1
 OPENCODE_LLM_MODEL=moonshotai/kimi-k2.6
 ```
 
