@@ -32,12 +32,11 @@ This is an automated GitHub issue resolution platform:
 ### Usar Membresía Allegretto de Kimi
 Si tienes una membresía **Allegretto** ($39/mes) de Kimi (Moonshot AI):
 
-1. **Obtén tu API Key** en https://kimi.com/code o https://platform.moonshot.cn
+1. **Obtén tu API Key** en https://kimi.com/code
 2. **Configura** `MOONSHOT_API_KEY` en tu archivo `.env`
-3. **Configura** la URL base correcta según tu portal:
-   - **kimi.com/code**: `NANOBOT_LLM_BASE_URL=https://api.kimi.com/coding/v1`
-   - **platform.moonshot.cn**: `NANOBOT_LLM_BASE_URL=https://api.moonshot.ai/v1`
-4. **Usa** `moonshot` como proveedor (ya viene configurado por defecto)
+
+**Nota importante**: La API de kimi.com/coding requiere el header `User-Agent: Kilo-Code/1.0`,
+lo cual no es soportado por el nanobot gateway. Por eso usamos **OpenRouter como proxy**.
 
 Ventajas de Allegretto:
 - 20x cuota de Kimi Code
@@ -47,11 +46,13 @@ Ventajas de Allegretto:
 
 Configuración en `.env`:
 ```bash
-NANOBOT_LLM_PROVIDER=moonshot
-NANOBOT_LLM_MODEL=kimi-for-coding
-NANOBOT_LLM_BASE_URL=https://api.kimi.com/coding/v1
-MOONSHOT_API_KEY=sk-tu_api_key_aqui
+# Para el nanobot gateway (usa OpenRouter como proxy)
+NANOBOT_LLM_PROVIDER=openrouter
+NANOBOT_LLM_MODEL=moonshotai/kimi-k2.6
+NANOBOT_LLM_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_API_KEY=sk-tu_api_key_aqui
 
+# Para el orchestrator (usa API directa de kimi.com/coding)
 OPENCODE_LLM_PROVIDER=moonshot
 OPENCODE_LLM_API_KEY=sk-tu_api_key_aqui
 OPENCODE_LLM_BASE_URL=https://api.kimi.com/coding/v1

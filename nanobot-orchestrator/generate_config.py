@@ -25,7 +25,7 @@ def main():
     if moonshot_key:
         providers["moonshot"] = {
             "apiKey": moonshot_key,
-            "baseUrl": "https://api.moonshot.ai/v1"
+            "baseUrl": get_env("NANOBOT_LLM_BASE_URL", "https://api.moonshot.ai/v1")
         }
     
     openrouter_key = get_env("OPENROUTER_API_KEY")
@@ -58,8 +58,8 @@ def main():
     if mistral_key:
         providers["mistral"] = {"apiKey": mistral_key}
     
-    provider = get_env("NANOBOT_LLM_PROVIDER", "moonshot")
-    model = get_env("NANOBOT_LLM_MODEL", "kimi-k2.6")
+    provider = get_env("NANOBOT_LLM_PROVIDER", "openrouter")
+    model = get_env("NANOBOT_LLM_MODEL", "moonshotai/kimi-k2.6")
     
     telegram_token = get_env("TELEGRAM_BOT_TOKEN")
     telegram_allowed = get_env("TELEGRAM_ALLOWED_USER_IDS", "*")
