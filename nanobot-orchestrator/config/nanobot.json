@@ -64,8 +64,8 @@
       "channel": "${SLACK_CHANNEL}"
     },
     "websocket": {
-      "enabled": true,
-      "port": 8081,
+      "enabled": false,
+      "port": 8082,
       "host": "0.0.0.0"
     }
   },

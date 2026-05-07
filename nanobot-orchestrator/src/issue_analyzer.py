@@ -107,7 +107,22 @@ Author: {issue.get('user', 'Unknown')}
         if self.provider == "anthropic":
             return await self._call_anthropic(system_prompt, user_prompt)
         elif self.provider == "moonshot":
-            return await self._call_openai_compatible(system_prompt, user_prompt, self.base_url)
+            # Use local Kimi proxy if available (adds required User-Agent header)
+            base_url = self.base_url
+            if "kimi.com/coding" in base_url:
+                # Check if proxy is running on localhost:8002
+                import asyncio
+                try:
+                    proxy_client = httpx.AsyncClient(timeout=2.0)
+                    proxy_response = await proxy_client.get("http://localhost:8002/health")
+                    if proxy_response.status_code == 200:
+                        base_url = "http://localhost:8002"
+                        logger.info("Using local Kimi proxy at http://localhost:8002")
+                except Exception:
+                    logger.warning("Kimi proxy not available, calling API directly. Ensure User-Agent is set.")
+                finally:
+                    await proxy_client.aclose()
+            return await self._call_openai_compatible(system_prompt, user_prompt, base_url)
         elif self.provider == "deepseek":
             return await self._call_openai_compatible(system_prompt, user_prompt, "https://api.deepseek.com/v1")
         else:

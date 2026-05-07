@@ -80,6 +80,7 @@ def main():
     slack_token = get_env("SLACK_BOT_TOKEN")
     
     gateway_port = int(get_env("NANOBOT_GATEWAY_PORT", "8081"))
+    websocket_port = int(get_env("NANOBOT_WEBSOCKET_PORT", "8082"))
     
     github_repo = get_env("GITHUB_REPO", "")
     
@@ -122,8 +123,8 @@ def main():
                 "allowFrom": ["*"]
             },
             "websocket": {
-                "enabled": True,
-                "port": gateway_port
+                "enabled": False,
+                "port": websocket_port
             }
         },
         "tools": {

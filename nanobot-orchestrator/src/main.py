@@ -77,6 +77,12 @@ app.add_middleware(
 app.include_router(webhook_router, prefix="/webhook", tags=["webhooks"])
 app.include_router(dashboard_router)
 
+# Health check endpoint (must be BEFORE catch-all SPA route)
+@app.get("/health")
+async def health_check():
+    return {"status": "ok", "service": "nanobot-orchestrator"}
+
+
 # Serve static frontend files (built React app)
 static_dir = os.path.join(os.path.dirname(__file__), "..", "static")
 if os.path.isdir(static_dir):
@@ -105,11 +111,6 @@ def verify_internal_key(request: Request):
     if key != settings.INTERNAL_API_KEY:
         raise HTTPException(status_code=403, detail="Invalid API key")
     return True
-
-
-@app.get("/health")
-async def health_check():
-    return {"status": "ok", "service": "nanobot-orchestrator"}
 
 
 @app.get("/")
