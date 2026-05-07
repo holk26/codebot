@@ -21,6 +21,19 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+venv/
+.venv/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Build outputs
+app/dist/
+frontend/dist/
 
 # IDE
 .vscode/
@@ -40,3 +53,23 @@ logs/
 tmp/
 temp/
 *.tmp
+
+# Playwright MCP
+.playwright-mcp/
+
+# Redis dump
+dump.rdb
+
+# Screenshots / images generadas localmente
+*-mobile.png
+mobile-*.png
+login_success.png
+logged_in_home.png
+new_task.png
+new_task_form.png
+repo_detail.png
+final-dashboard.png
+codebot-v2-mobile.png
+task_*.png
+tasks_*.png
+test-*.png
