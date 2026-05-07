@@ -54,14 +54,14 @@ services:
   # Public: port 8080
   # Serves React frontend statically at /
   # ============================================
-  nanobot-orchestrator:
+  dashboard:
     build:
       context: .
       dockerfile: nanobot-orchestrator/Dockerfile
       args:
         - APP_USER=appuser
         - APP_UID=1000
-    container_name: nanobot-orchestrator
+    container_name: dashboard
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
