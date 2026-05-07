@@ -1,11 +1,25 @@
 # ============================================
 # NANOBOT ORCHESTRATOR - DOCKERFILE
-# Installs HKUDS/nanobot-ai and custom orchestrator
+# Installs HKUDS/nanobot-ai, custom orchestrator,
+# AND builds the React frontend into the image
 # ============================================
 
 ARG APP_USER=appuser
 
-# --- Build stage ---
+# --- Frontend Build Stage ---
+FROM node:22-slim AS frontend-builder
+
+WORKDIR /app/frontend
+
+# Copy package files
+COPY app/package.json app/package-lock.json* ./
+RUN npm install
+
+# Copy frontend source and build
+COPY app/ ./
+RUN npm run build
+
+# --- Python Build stage ---
 FROM python:3.11-slim AS builder
 
 WORKDIR /build
@@ -54,7 +68,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
 
 # Create directories with proper ownership
-RUN mkdir -p /app/src /app/config /app/data /app/logs /app/skills /workspace /tmp /home/${APP_USER}/.nanobot/data /home/${APP_USER}/.nanobot/logs && \
+RUN mkdir -p /app/src /app/config /app/data /app/logs /app/skills /app/static /workspace /tmp /home/${APP_USER}/.nanobot/data /home/${APP_USER}/.nanobot/logs && \
     chown -R ${APP_USER}:${APP_USER} /app /workspace /tmp /home/${APP_USER}
 
 # Copy application code
@@ -63,6 +77,9 @@ COPY --chown=${APP_USER}:${APP_USER} shared/ /app/shared/
 COPY --chown=${APP_USER}:${APP_USER} nanobot-orchestrator/generate_config.py /app/generate_config.py
 COPY --chown=${APP_USER}:${APP_USER} nanobot-orchestrator/skills/ /app/skills/
 COPY --chown=${APP_USER}:${APP_USER} nanobot-orchestrator/AGENTS.md /app/AGENTS.md
+
+# Copy built frontend static files
+COPY --from=frontend-builder --chown=${APP_USER}:${APP_USER} /app/frontend/dist/ /app/static/
 
 # Copy entrypoint
 COPY --chown=${APP_USER}:${APP_USER} nanobot-orchestrator/entrypoint.sh /app/entrypoint.sh

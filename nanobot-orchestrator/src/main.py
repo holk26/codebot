@@ -9,7 +9,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, HTTPException, BackgroundTasks, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 import uvicorn
 
 from src.config import settings
@@ -75,6 +76,27 @@ app.add_middleware(
 
 app.include_router(webhook_router, prefix="/webhook", tags=["webhooks"])
 app.include_router(dashboard_router)
+
+# Serve static frontend files (built React app)
+static_dir = os.path.join(os.path.dirname(__file__), "..", "static")
+if os.path.isdir(static_dir):
+    app.mount("/dashboard", StaticFiles(directory=static_dir, html=True), name="dashboard")
+
+    @app.get("/")
+    async def serve_spa():
+        """Serve the React SPA at root path."""
+        return FileResponse(os.path.join(static_dir, "index.html"))
+
+    @app.get("/{full_path:path}")
+    async def serve_spa_routes(full_path: str):
+        """Handle React Router routes by serving index.html."""
+        # Don't intercept API or webhook routes
+        if full_path.startswith(("api", "webhook", "health")):
+            raise HTTPException(status_code=404, detail="Not found")
+        index_file = os.path.join(static_dir, "index.html")
+        if os.path.exists(index_file):
+            return FileResponse(index_file)
+        raise HTTPException(status_code=404, detail="Not found")
 
 
 def verify_internal_key(request: Request):

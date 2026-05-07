@@ -15,6 +15,7 @@ import {
   Settings2,
   GitPullRequest,
   AlertTriangle,
+  Sparkles,
 } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { Link } from 'react-router-dom';
@@ -234,6 +235,7 @@ function SystemStats({ stats }: { stats: ReturnType<typeof useStats>['stats'] })
 
 function QuickActions() {
   const actions = [
+    { icon: <Sparkles size={18} />, label: 'Nueva Tarea', variant: 'primary' as const, to: '/tasks/new' },
     { icon: <ScrollText size={18} />, label: 'Ver Logs', variant: 'secondary' as const, to: '/logs' },
     { icon: <ArrowUpCircle size={18} />, label: 'Check Updates', variant: 'secondary' as const, to: '/updates' },
     { icon: <Terminal size={18} />, label: 'Open Terminal', variant: 'secondary' as const },
@@ -251,14 +253,15 @@ function QuickActions() {
       }}
     >
       {actions.map((action) => {
+        const isPrimary = action.variant === 'primary';
         const btn = (
           <motion.button
             className="flex items-center gap-2 px-5 rounded-lg text-sm font-medium transition-all duration-150"
             style={{
               height: '40px',
-              backgroundColor: 'var(--bg-tertiary)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--border-color)',
+              backgroundColor: isPrimary ? 'var(--accent)' : 'var(--bg-tertiary)',
+              color: isPrimary ? '#fff' : 'var(--text-primary)',
+              border: `1px solid ${isPrimary ? 'var(--accent)' : 'var(--border-color)'}`,
             }}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.98 }}
@@ -383,6 +386,16 @@ function ManagementCard({
 
 function ManagementCards() {
   const cards = [
+    {
+      icon: <Sparkles size={28} />,
+      title: 'Nueva Tarea',
+      description: 'Crea una tarea de código desde tu móvil. NanoCode planifica, KimiCode ejecuta.',
+      badge: 'Nuevo',
+      badgeColor: 'var(--accent)',
+      badgePulse: true,
+      actionLabel: 'Crear Tarea',
+      actionTo: '/tasks/new',
+    },
     {
       icon: <DownloadCloud size={28} />,
       title: 'Instalación',

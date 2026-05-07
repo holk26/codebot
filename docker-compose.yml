@@ -1,12 +1,13 @@
 version: "3.8"
 
 # ============================================
-# GitHub AI Agent - Dokploy Optimized
+# Codebot - Dual-Agent AI Coding System
+# NanoCode (Junior/Planner) + KimiCode (Executor)
+# Optimized for mobile-first development
 # ============================================
 # Services:
-#   - dashboard: React frontend (kx.app.moonsbow.com:3000)
-#   - nanobot-orchestrator: API + Webhook (nano.app.moonsbow.com:8080)
-#   - opencode-executor: Internal only (NO public domain)
+#   - nanobot-orchestrator: API + Webhook + Dashboard (port 8080)
+#   - opencode-executor: Internal only (KimiCode executor)
 #   - redis: Internal only
 # ============================================
 
@@ -49,30 +50,9 @@ services:
       start_period: 5s
 
   # ============================================
-  # DASHBOARD (React frontend)
-  # Public: kx.app.moonsbow.com:3000
-  # ============================================
-  dashboard:
-    build:
-      context: ./app
-      dockerfile: Dockerfile
-      args:
-        - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD:-changeme}
-    container_name: dashboard
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    environment:
-      - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD:-changeme}
-    depends_on:
-      - nanobot-orchestrator
-    networks:
-      - public
-      - internal
-
-  # ============================================
-  # NANOBOT ORCHESTRATOR (API + Webhook)
-  # Public: nano.app.moonsbow.com:8080
+  # NANOBOT ORCHESTRATOR (API + Webhook + Dashboard)
+  # Public: port 8080
+  # Serves React frontend statically at /
   # ============================================
   nanobot-orchestrator:
     build:
@@ -127,7 +107,7 @@ services:
       start_period: 10s
 
   # ============================================
-  # OPENCODE EXECUTOR (Internal only)
+  # OPENCODE EXECUTOR (KimiCode - Internal only)
   # NO public domain - internal network only
   # ============================================
   opencode-executor:

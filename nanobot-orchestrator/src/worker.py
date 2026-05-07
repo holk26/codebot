@@ -1,4 +1,4 @@
-"""Background worker for processing issues."""
+"""Background worker for processing issues and generic tasks."""
 import asyncio
 import logging
 from typing import Dict, Any
@@ -7,19 +7,21 @@ from src.task_queue import TaskQueue
 from src.github_client import GitHubClient
 from src.issue_analyzer import IssueAnalyzer
 from src.opencode_client import OpenCodeClient
+from src.task_manager import TaskManager
 from src.config import settings
 
 logger = logging.getLogger(__name__)
 
 
 class IssueWorker:
-    """Background worker that processes queued issues."""
+    """Background worker that processes queued issues and tasks."""
     
     def __init__(self, task_queue: TaskQueue):
         self.task_queue = task_queue
         self.github = GitHubClient()
         self.analyzer = IssueAnalyzer()
         self.opencode = OpenCodeClient()
+        self.task_manager = TaskManager()
         self.running = False
     
     async def run(self):
@@ -51,6 +53,10 @@ class IssueWorker:
             await self._process_fix_issue(task)
         elif task_type == "analyze_issue":
             await self._process_analyze_issue(task)
+        elif task_type == "analyze_task":
+            await self._process_analyze_task(task)
+        elif task_type == "execute_task":
+            await self._process_execute_task(task)
         else:
             logger.warning(f"Unknown task type: {task_type}")
     
@@ -60,22 +66,17 @@ class IssueWorker:
         issue_number = task.get("issue_number")
         
         try:
-            result = await self.opencode.execute_task(task)
-            
-            if result.get("success"):
-                pr_url = result.get("pr_url", "")
-                self.github.comment_issue(
-                    repo, issue_number,
-                    f"✅ **OpenCode** has generated a fix!\n\n"
-                    f"**Changes:** {result.get('summary', 'See PR for details')}\n\n"
-                    f"🔗 **Pull Request:** {pr_url if pr_url else 'No PR created'}"
-                )
-            else:
-                self.github.comment_issue(
-                    repo, issue_number,
-                    f"❌ **OpenCode** could not generate a fix automatically.\n\n"
-                    f"**Reason:** {result.get('error', 'Unknown error')}"
-                )
+            # Delegate to the webhook handler logic
+            from src.webhook_server import handle_issue_event
+            await handle_issue_event({
+                "issue": {
+                    "number": issue_number,
+                    "title": task.get("issue_title", ""),
+                    "body": task.get("issue_body", ""),
+                },
+                "repository": {"full_name": repo},
+                "action": "opened"
+            })
         except Exception as e:
             logger.exception(f"Error processing fix_issue task: {e}")
     
@@ -94,6 +95,37 @@ class IssueWorker:
                 
         except Exception as e:
             logger.exception(f"Error processing analyze_issue task: {e}")
+    
+    async def _process_analyze_task(self, task: Dict[str, Any]):
+        """Process a generic task analysis (NanoCode - Junior)."""
+        task_id = task.get("task_id")
+        prompt = task.get("prompt")
+        repo = task.get("repo")
+        
+        try:
+            await self.task_manager.analyze_task(task_id, prompt, repo)
+        except Exception as e:
+            logger.exception(f"Error analyzing task {task_id}: {e}")
+            self.task_manager.update_task(task_id, {
+                "status": "failed",
+                "error": str(e),
+            })
+    
+    async def _process_execute_task(self, task: Dict[str, Any]):
+        """Process a generic task execution (KimiCode - Executor)."""
+        task_id = task.get("task_id")
+        prompt = task.get("prompt")
+        repo = task.get("repo")
+        plan = task.get("plan")
+        
+        try:
+            await self.task_manager.execute_task(task_id, prompt, repo, plan)
+        except Exception as e:
+            logger.exception(f"Error executing task {task_id}: {e}")
+            self.task_manager.update_task(task_id, {
+                "status": "failed",
+                "error": str(e),
+            })
     
     def stop(self):
         """Stop the worker."""

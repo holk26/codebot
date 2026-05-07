@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from src.config import settings
 from src.task_queue import TaskQueue
 from src.opencode_client import OpenCodeClient
+from src.task_manager import TaskManager
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
@@ -216,6 +217,107 @@ async def trigger_task(request: Request):
     except Exception as e:
         logger.error(f"Failed to queue task: {e}")
         raise HTTPException(status_code=500, detail="Failed to queue task")
+
+
+# ============================================================================
+# GENERIC TASK ENDPOINTS (Mobile-first coding tasks)
+# ============================================================================
+
+@router.post("/tasks/create")
+async def create_task(request: Request):
+    """Create a new generic coding task from mobile/dashboard."""
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
+    
+    prompt = data.get("prompt")
+    if not prompt:
+        raise HTTPException(status_code=400, detail="prompt is required")
+    
+    repo = data.get("repo", settings.GITHUB_REPO)
+    title = data.get("title")
+    
+    try:
+        manager = TaskManager()
+        task = manager.create_task(prompt, repo, title)
+        return {"status": "created", "task": task}
+    except Exception as e:
+        logger.error(f"Failed to create task: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create task")
+
+
+@router.get("/tasks/list")
+async def list_tasks(request: Request, limit: int = 50):
+    """List all generic coding tasks."""
+    try:
+        manager = TaskManager()
+        tasks = manager.list_tasks(limit)
+        return {"tasks": tasks}
+    except Exception as e:
+        logger.error(f"Failed to list tasks: {e}")
+        raise HTTPException(status_code=500, detail="Failed to list tasks")
+
+
+@router.get("/tasks/{task_id}")
+async def get_task(request: Request, task_id: str):
+    """Get a specific task by ID."""
+    try:
+        manager = TaskManager()
+        task = manager.get_task(task_id)
+        if not task:
+            raise HTTPException(status_code=404, detail="Task not found")
+        return {"task": task}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to get task: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get task")
+
+
+@router.post("/tasks/{task_id}/approve")
+async def approve_task(request: Request, task_id: str):
+    """Approve a task plan and trigger execution."""
+    try:
+        manager = TaskManager()
+        task = manager.get_task(task_id)
+        if not task:
+            raise HTTPException(status_code=404, detail="Task not found")
+        
+        if task["status"] != "pending_approval":
+            raise HTTPException(status_code=400, detail=f"Task is not pending approval (status: {task['status']})")
+        
+        updated = manager.approve_task(task_id)
+        return {"status": "approved", "task": updated}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to approve task: {e}")
+        raise HTTPException(status_code=500, detail="Failed to approve task")
+
+
+@router.post("/tasks/{task_id}/reject")
+async def reject_task(request: Request, task_id: str):
+    """Reject a task plan with optional feedback."""
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+    
+    try:
+        manager = TaskManager()
+        task = manager.get_task(task_id)
+        if not task:
+            raise HTTPException(status_code=404, detail="Task not found")
+        
+        feedback = data.get("feedback", "")
+        updated = manager.reject_task(task_id, feedback)
+        return {"status": "rejected", "task": updated}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to reject task: {e}")
+        raise HTTPException(status_code=500, detail="Failed to reject task")
 
 
 def _format_uptime(seconds: int) -> str:

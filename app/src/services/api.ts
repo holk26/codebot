@@ -83,7 +83,7 @@ export function getLogs(params?: { level?: string; process?: string; limit?: num
   return fetchJson<LogsResponse>(`/api/dashboard/logs?${search.toString()}`);
 }
 
-/* ---- Tasks ---- */
+/* ---- Legacy Tasks (Queue) ---- */
 export interface TasksResponse {
   pending: number;
   recent: unknown[];
@@ -97,5 +97,110 @@ export function triggerTask(payload: { repo?: string; issue_number: number; issu
   return fetchJson<{ status: string; message: string }>('/api/dashboard/tasks/trigger', {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+}
+
+/* ========================================================================== */
+/*  GENERIC TASKS API (Mobile-first coding tasks)                             */
+/* ========================================================================== */
+
+export interface TaskPlan {
+  overview: string;
+  steps: {
+    step: number;
+    title: string;
+    description: string;
+    files: string[];
+  }[];
+  dependencies: string[];
+  tests: string[];
+  notes: string[];
+}
+
+export interface TaskAnalysis {
+  summary: string;
+  task_type: string;
+  complexity: string;
+  plan: TaskPlan;
+  estimated_effort: string;
+  confidence: number;
+  reasoning: string;
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  prompt: string;
+  repo: string;
+  status: 'pending_analysis' | 'analyzing' | 'pending_approval' | 'approved' | 'executing' | 'completed' | 'failed' | 'rejected';
+  plan: TaskPlan | null;
+  analysis: TaskAnalysis | null;
+  result: string | null;
+  pr_url: string | null;
+  branch_name: string | null;
+  error: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateTaskPayload {
+  prompt: string;
+  repo?: string;
+  title?: string;
+}
+
+export interface CreateTaskResponse {
+  status: string;
+  task: Task;
+}
+
+export interface ListTasksResponse {
+  tasks: Task[];
+}
+
+export interface GetTaskResponse {
+  task: Task;
+}
+
+export interface ApproveTaskResponse {
+  status: string;
+  task: Task;
+}
+
+export interface RejectTaskPayload {
+  feedback?: string;
+}
+
+export interface RejectTaskResponse {
+  status: string;
+  task: Task;
+}
+
+export function createTask(payload: CreateTaskPayload) {
+  return fetchJson<CreateTaskResponse>('/api/dashboard/tasks/create', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listTasks(limit?: number) {
+  const search = limit ? `?limit=${limit}` : '';
+  return fetchJson<ListTasksResponse>(`/api/dashboard/tasks/list${search}`);
+}
+
+export function getTask(taskId: string) {
+  return fetchJson<GetTaskResponse>(`/api/dashboard/tasks/${taskId}`);
+}
+
+export function approveTask(taskId: string) {
+  return fetchJson<ApproveTaskResponse>(`/api/dashboard/tasks/${taskId}/approve`, {
+    method: 'POST',
+  });
+}
+
+export function rejectTask(taskId: string, payload?: RejectTaskPayload) {
+  return fetchJson<RejectTaskResponse>(`/api/dashboard/tasks/${taskId}/reject`, {
+    method: 'POST',
+    body: JSON.stringify(payload || {}),
   });
 }
